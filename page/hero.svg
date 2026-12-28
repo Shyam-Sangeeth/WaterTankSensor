@@ -1,0 +1,50 @@
+<svg viewBox="20 8 940 656" role="img" aria-label="Diagram: a pump, switched by a Wi-Fi relay, pushes water up a pipe, through a flow meter and in through the side of the tank, just above its rings. Inside the tank the pipe ends in a reducer with a float switch in its sloping part. A second float switch hangs from the top of the tank, beside the lid, with a weight halfway down its wire: tilted up means full, hanging down means not full. A pipe from the bottom of the tank goes down to a T, with a pressure sensor for the level on one side and a drain valve below. The sensors are wired to a box with the Nano, the ESP-01 and a DHT22, which sends the readings to Home Assistant over Wi-Fi. Home Assistant controls the relay."><defs><marker id="ah" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="var(--wave)"/></marker><clipPath id="tk"><path d="M392 108H508C548 110 606 112 610 140V182q11 16 0 32q11 16 0 32q11 16 0 32q11 16 0 32q11 16 0 32q11 16 0 32q11 16 0 32q11 16 0 32q11 16 0 32V486Q610 500 596 500H304Q290 500 290 486V470q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32V140C294 112 352 110 392 108Z"/></clipPath></defs><g transform="translate(980 0) scale(-1 1)">
+  <path d="M392 108H508C548 110 606 112 610 140V182q11 16 0 32q11 16 0 32q11 16 0 32q11 16 0 32q11 16 0 32q11 16 0 32q11 16 0 32q11 16 0 32q11 16 0 32V486Q610 500 596 500H304Q290 500 290 486V470q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32V140C294 112 352 110 392 108Z" fill="var(--panel)"/>
+  <g clip-path="url(#tk)"><path d="M270 265H630V510H270Z" fill="var(--liq)"/><path d="M270 265q10 -6 20 0t20 0q10 -6 20 0t20 0q10 -6 20 0t20 0q10 -6 20 0t20 0q10 -6 20 0t20 0q10 -6 20 0t20 0q10 -6 20 0t20 0q10 -6 20 0t20 0q10 -6 20 0t20 0" fill="none" stroke="var(--wave)" stroke-width="2"/><path d="M290 182Q450 191 610 182M290 214Q450 223 610 214M290 246Q450 255 610 246M290 278Q450 287 610 278M290 310Q450 319 610 310M290 342Q450 351 610 342M290 374Q450 383 610 374M290 406Q450 415 610 406M290 438Q450 447 610 438M290 470Q450 479 610 470" fill="none" stroke="var(--steel)" stroke-width="1.5" opacity=".38"/></g>
+  <path d="M392 108H508C548 110 606 112 610 140V182q11 16 0 32q11 16 0 32q11 16 0 32q11 16 0 32q11 16 0 32q11 16 0 32q11 16 0 32q11 16 0 32q11 16 0 32V486Q610 500 596 500H304Q290 500 290 486V470q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32V140C294 112 352 110 392 108Z" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="384" y="90" width="132" height="18" rx="5" fill="var(--panel)" stroke="var(--ink)" stroke-width="3.5"/>
+  <g fill="none" stroke-linejoin="round"><path d="M100 520V162H324" stroke="var(--steel)" stroke-width="24"/><path d="M100 520V162H326" stroke="var(--liq)" stroke-width="16"/></g>
+  <rect x="280" y="146" width="7" height="32" rx="2" fill="var(--steel)"/><rect x="296" y="146" width="7" height="32" rx="2" fill="var(--steel)"/>
+  <path d="M320 154H324L336 142H396V182H336L324 170H320Z" fill="var(--liq)"/><path d="M320 152H323L335 140H396M320 172H323L335 184H396" fill="none" stroke="var(--steel)" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M400 161Q418 172 420 260" fill="none" stroke="var(--wave)" stroke-width="3" stroke-dasharray="7 6"/>
+  <path d="M100 486V441" stroke="var(--wave)" stroke-width="2.5" marker-end="url(#ah)"/><path d="M160 162H205" stroke="var(--wave)" stroke-width="2.5" marker-end="url(#ah)"/>
+  <g transform="translate(329 146) rotate(-45)"><rect x="-5" y="-16" width="10" height="26" rx="2" fill="var(--red)"/><rect x="-9" y="-5" width="18" height="4" fill="var(--ink)"/></g><rect x="335" y="150" width="24" height="9" rx="4" fill="var(--red)"/>
+  <circle cx="100" cy="540" r="28" fill="var(--panel)" stroke="var(--steel)" stroke-width="3"/><path d="M89 552L100 524L111 552Z" fill="var(--wave)"/>
+  <path d="M128 540H166" stroke="var(--ink)" stroke-width="3"/><rect x="166" y="514" width="100" height="52" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+  <rect x="76" y="325" width="48" height="58" rx="6" fill="var(--panel)" stroke="var(--red)" stroke-width="2.5"/><circle cx="100" cy="354" r="14" fill="none" stroke="var(--red)" stroke-width="2"/><path d="M100 342V366M88 354H112" stroke="var(--red)" stroke-width="2"/>
+  
+  <path d="M440 440H600" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="5 4" opacity=".7"/>
+  <path d="M540 104V326M540 346Q536 318 498 302" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M540 346V410" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 4" opacity=".6"/>
+  <path d="M0 0L13 23A14.5 14.5 0 1 1 -13 23Z" transform="translate(540 408)" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="4 3"/>
+  <path d="M0 0L13 23A14.5 14.5 0 1 1 -13 23Z" transform="translate(498 302) rotate(140)" fill="var(--red)"/>
+  <rect x="533" y="104" width="14" height="12" rx="3" fill="var(--steel)"/><rect x="310" y="110" width="14" height="12" rx="3" fill="var(--steel)"/><rect x="530" y="324" width="20" height="24" rx="7" fill="var(--gel)" stroke="var(--ink)" stroke-width="2"/>
+  
+  
+  <path d="M350 277V490" stroke="var(--ink)" stroke-width="1.5" marker-start="url(#ah)" marker-end="url(#ah)"/>
+  <path d="M282 502H618V512H282ZM300 512H314V592H300ZM586 512H600V592H586Z" fill="var(--line)" stroke="var(--steel)" stroke-width="1.5"/><g fill="none" stroke-linejoin="round"><path d="M606 476H642V582M642 526H680V492" stroke="var(--steel)" stroke-width="18"/><path d="M604 476H642V550M642 526H680V492" stroke="var(--liq)" stroke-width="11"/><path d="M642 560V583" stroke="var(--bg)" stroke-width="11"/></g><rect x="629" y="544" width="26" height="20" rx="4" fill="var(--steel)" stroke="var(--ink)" stroke-width="2"/><path d="M629 554H612" stroke="var(--ink)" stroke-width="5"/><rect x="672" y="484" width="16" height="10" fill="var(--steel)"/><rect x="665" y="454" width="30" height="31" rx="5" fill="var(--red)"/>
+  <g fill="none" stroke="var(--gel)" stroke-width="2" stroke-dasharray="5 4"><path d="M680 454V430H720V292"/><path d="M540 102V52H730V190"/><path d="M317 133V24H790V190"/><path d="M76 354H40V606H790V292"/></g>
+  <rect x="690" y="190" width="108" height="102" rx="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+  <rect x="850" y="210" width="96" height="62" rx="10" fill="var(--panel)" stroke="var(--wave)" stroke-width="2"/>
+  <g fill="none" stroke="var(--wave)" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"><path d="M804 241H838"/><path d="M898 276V630H216V580"/></g><path d="M837 236L846 241L837 246Z" fill="var(--wave)"/><path d="M211 580L216 570L221 580Z" fill="var(--wave)"/>
+</g><text x="880" y="588" text-anchor="middle" class="b">Pump</text>
+  <text x="764" y="537" text-anchor="middle" class="b">Wi-Fi relay</text>
+  <text x="764" y="555" text-anchor="middle" class="sm">pump on, off</text>
+  <text x="844" y="350" class="b" text-anchor="end">Flow meter</text>
+  <text x="844" y="367" class="sm" text-anchor="end">litres per minute</text>
+  <text x="676" y="60" class="b">Pipe float switch</text>
+  <text x="676" y="78" class="sm">is water coming in?</text>
+  <text x="460" y="366" class="sm">weight</text>
+  <text x="528" y="294" class="b">full</text>
+  <text x="464" y="432" class="b">not full</text>
+  <text x="428" y="74" class="b" text-anchor="end">Tank float switch</text>
+  <text x="428" y="92" class="sm" text-anchor="end">full or not</text>
+  <text x="620" y="392" class="b" text-anchor="end">level</text>
+  <text x="278" y="462" text-anchor="end" class="b">Pressure</text>
+  <text x="278" y="481" text-anchor="end" class="b">sensor</text>
+  <text x="278" y="500" text-anchor="end" class="sm">0 to 100 %</text>
+  <text x="316" y="560" text-anchor="end" class="sm">drain valve</text>
+  <text x="236" y="218" text-anchor="middle" class="b">Nano</text>
+  <text x="236" y="236" text-anchor="middle" class="b">+ ESP-01</text>
+  <text x="236" y="266" text-anchor="middle" class="sm">and a DHT22</text>
+  <text x="82" y="237" text-anchor="middle" class="b">Home</text>
+  <text x="82" y="256" text-anchor="middle" class="b">Assistant</text>  <path d="M400 652H432" stroke="var(--gel)" stroke-width="2" stroke-dasharray="5 4"/><text x="440" y="656" class="sm">sensor wire</text><path d="M552 652H584" stroke="var(--wave)" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"/><text x="592" y="656" class="sm">Wi-Fi</text></svg>

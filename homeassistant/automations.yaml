@@ -1,0 +1,399 @@
+# Pump automations. Dry Run is "on" while water is coming in, despite its name.
+# State triggers without "from" also react when the sensor or relay was unavailable just before the change.
+# After a restart, the sensors are back before the automations listen, so the template triggers check how long a state has lasted.
+automation:
+  - alias: Water Pump On - Low Water Level
+    id: water_pump_on_low_water_level
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: sensor.water_tank_tank_state
+        to: "E"
+        for: "00:02:00"
+      - alias: Also after a Home Assistant restart
+        trigger: template
+        value_template: >
+          {{ is_state('sensor.water_tank_tank_state', 'E') and now() - states.sensor.water_tank_tank_state.last_changed > timedelta(minutes=2) }}
+    conditions:
+      - condition: state
+        entity_id: sensor.water_tank_mode
+        state: "100"
+      - condition: state
+        entity_id: switch.water_pump_relay_switch
+        state: ["off", "unavailable"]   # unavailable: the relay is offline
+    actions:
+      - if:
+          - condition: or
+            conditions:
+              - condition: state
+                entity_id: binary_sensor.is_water_pump_relay_online
+                state: "off"
+              - condition: state
+                entity_id: switch.water_pump_relay_switch
+                state: unavailable
+        then:
+          - action: script.set_water_tank_mode
+            data:
+              mode: 102
+          - action: script.send_notification
+            data:
+              title: Water Pump Error
+              message: The water pump can't be turned on because its relay is offline. It will be tried again later
+              clickAction: /lovelace/water-tank
+        else:
+          - action: switch.turn_on
+            target:
+              entity_id: switch.water_pump_relay_switch
+          - action: script.send_notification
+            data:
+              title: Water Pump On
+              message: Water pump is turned on because of low water level
+              clickAction: /lovelace/water-tank
+
+  - alias: Water Pump On - Mode Change & Tank Empty
+    id: water_pump_on_mode_change_tank_empty
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: sensor.water_tank_mode
+        from: "101"
+        to: "100"
+    conditions:
+      - condition: state
+        entity_id: switch.water_pump_relay_switch
+        state: ["off", "unavailable"]   # unavailable: the relay is offline
+      - condition: state
+        entity_id: sensor.water_tank_tank_state
+        state: "E"
+    actions:
+      - if:
+          - condition: or
+            conditions:
+              - condition: state
+                entity_id: binary_sensor.is_water_pump_relay_online
+                state: "off"
+              - condition: state
+                entity_id: switch.water_pump_relay_switch
+                state: unavailable
+        then:
+          - action: script.set_water_tank_mode
+            data:
+              mode: 102
+          - action: script.send_notification
+            data:
+              title: Water Pump Error
+              message: The water pump can't be turned on because its relay is offline. It will be tried again later
+              clickAction: /lovelace/water-tank
+        else:
+          - action: switch.turn_on
+            target:
+              entity_id: switch.water_pump_relay_switch
+          - action: script.send_notification
+            data:
+              title: Water Pump On
+              message: Water pump has been turned on because the tank is empty
+              clickAction: /lovelace/water-tank
+
+  - alias: Water Pump On - Power Restores
+    id: water_pump_on_power_restores
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.is_water_pump_relay_online
+        from: "off"
+        to: "on"
+        for: "00:02:00"
+    conditions:
+      - condition: state
+        entity_id: sensor.water_tank_mode
+        state: "102"
+      - condition: state
+        entity_id: sensor.water_tank_tank_state
+        state: "E"
+      - condition: state
+        entity_id: switch.water_pump_relay_switch
+        state: "off"
+    actions:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.water_pump_relay_switch
+      - action: script.send_notification
+        data:
+          title: Water Pump On
+          message: Water pump has been turned on as the power is back
+          clickAction: /lovelace/water-tank
+
+  - alias: Water Pump On - Retry
+    id: water_pump_on_retry
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: sensor.water_tank_mode
+        to: "102"
+        for: "02:00:00"
+      - alias: Also after a Home Assistant restart
+        trigger: template
+        value_template: >
+          {{ is_state('sensor.water_tank_mode', '102') and now() - states.sensor.water_tank_mode.last_changed > timedelta(hours=2) }}
+    conditions:
+      - condition: state
+        entity_id: binary_sensor.is_water_pump_relay_online
+        state: "on"
+      - condition: state
+        entity_id: sensor.water_tank_tank_state
+        state: "E"
+    actions:
+      - action: input_number.increment
+        target:
+          entity_id: input_number.water_pump_auto_retry_counter
+      - action: switch.turn_on
+        target:
+          entity_id: switch.water_pump_relay_switch
+      - action: script.send_notification
+        data:
+          title: Water Pump On
+          message: Retrying. Water pump has been turned on
+          clickAction: /lovelace/water-tank
+
+  - alias: Water Pump Turned On
+    id: water_pump_turned_on
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: switch.water_pump_relay_switch
+        to: "on"
+        for: "00:00:10"
+      - alias: Also after a Home Assistant restart
+        trigger: template
+        value_template: >
+          {{ is_state('switch.water_pump_relay_switch', 'on') and now() - states.switch.water_pump_relay_switch.last_changed > timedelta(seconds=10) }}
+    conditions:
+      - condition: state
+        entity_id: sensor.water_tank_mode
+        state: "102"
+    actions:
+      - action: script.set_water_tank_mode
+        data:
+          mode: 100
+
+  - alias: Water Pump Off - Tank Full
+    id: water_pump_off_tank_full
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: sensor.water_tank_tank_state
+        to: "F"
+        for: "00:01:00"
+      - alias: Also after a Home Assistant restart
+        trigger: template
+        value_template: >
+          {{ is_state('sensor.water_tank_tank_state', 'F') and now() - states.sensor.water_tank_tank_state.last_changed > timedelta(minutes=1) }}
+      - alias: Started by hand while the tank is already full
+        trigger: state
+        entity_id: switch.water_pump_relay_switch
+        to: "on"
+        for: "00:05:00"
+    conditions:
+      - condition: state
+        entity_id: switch.water_pump_relay_switch
+        state: "on"
+      - condition: state
+        entity_id: sensor.water_tank_tank_state
+        state: "F"
+    actions:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.water_pump_relay_switch
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.water_pump_auto_retry_counter
+        data:
+          value: 0
+      - action: script.send_notification
+        data:
+          title: Water Pump Off
+          message: Water pump has been turned off because the tank is full
+          clickAction: /lovelace/water-tank
+
+  - alias: Water Pump Off - No Water Flow
+    id: water_pump_off_no_water_flow
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: switch.water_pump_relay_switch
+        to: "on"
+        for: "00:02:00"
+    conditions:
+      - condition: state
+        entity_id: switch.water_pump_relay_switch
+        state: "on"
+      - condition: state
+        entity_id: binary_sensor.water_tank_dry_run
+        state: "off"
+        for: "00:00:30"
+    actions:
+      # A running pump uses about 1500 W, even without water. No power meter: the usual message is sent.
+      - variables:
+          no_power: "{{ states('sensor.mains_power_power') | float(9999) < 1000 }}"
+      - action: switch.turn_off
+        target:
+          entity_id: switch.water_pump_relay_switch
+      - if:
+          - condition: state
+            entity_id: sensor.water_tank_tank_state
+            state: "E"
+          - condition: state
+            entity_id: sensor.water_tank_mode
+            state: "100"
+        then:
+          - action: script.set_water_tank_mode
+            data:
+              mode: 102
+      - action: script.send_notification
+        data:
+          title: Water Pump Off
+          message: >
+            {{ 'Water pump has been turned off because the motor has no power. Please check its MCB in the starter' if no_power
+               else 'Water pump has been turned off because no water flow was detected. Please check the MCB in the starter and whether the motor is running' }}
+          clickAction: /lovelace/water-tank
+
+  - alias: Water Pump Off - Low Water Flow
+    id: water_pump_off_low_water_flow
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.water_tank_dry_run
+        to: "off"
+        for: "00:02:00"
+      - alias: Also after a Home Assistant restart
+        trigger: template
+        value_template: >
+          {{ is_state('switch.water_pump_relay_switch', 'on') and now() - states.switch.water_pump_relay_switch.last_changed > timedelta(minutes=2)
+             and is_state('binary_sensor.water_tank_dry_run', 'off') and now() - states.binary_sensor.water_tank_dry_run.last_changed > timedelta(minutes=2) }}
+    conditions:
+      - condition: state
+        entity_id: switch.water_pump_relay_switch
+        state: "on"
+    actions:
+      # A running pump uses about 1500 W, even without water. No power meter: the usual message is sent.
+      - variables:
+          no_power: "{{ states('sensor.mains_power_power') | float(9999) < 1000 }}"
+      - action: switch.turn_off
+        target:
+          entity_id: switch.water_pump_relay_switch
+      - if:
+          - condition: state
+            entity_id: sensor.water_tank_tank_state
+            state: "E"
+          - condition: state
+            entity_id: sensor.water_tank_mode
+            state: "100"
+        then:
+          - action: script.set_water_tank_mode
+            data:
+              mode: 102
+      - action: script.send_notification
+        data:
+          title: Water Pump Off
+          message: >
+            {{ 'Water pump has been turned off because the motor has no power. Please check its MCB in the starter' if no_power
+               else 'Water pump has been turned off because of low water flow' }}
+          clickAction: /lovelace/water-tank
+
+  - alias: Water Pump Off - Time Exceeded
+    id: water_pump_off_time_exceeded
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: switch.water_pump_relay_switch
+        to: "on"
+        for: "01:00:00"
+      - alias: Also after a Home Assistant restart
+        trigger: template
+        value_template: >
+          {{ is_state('switch.water_pump_relay_switch', 'on') and now() - states.switch.water_pump_relay_switch.last_changed > timedelta(hours=1) }}
+    conditions:
+      - condition: state
+        entity_id: switch.water_pump_relay_switch
+        state: "on"
+    actions:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.water_pump_relay_switch
+      - if:
+          - condition: state
+            entity_id: sensor.water_tank_tank_state
+            state: "E"
+          - condition: state
+            entity_id: sensor.water_tank_mode
+            state: "100"
+        then:
+          - action: script.set_water_tank_mode
+            data:
+              mode: 102
+      - action: script.send_notification
+        data:
+          title: Water Pump Off
+          message: Water pump has been turned off because it was on for an hour. Please check what happened
+          clickAction: /lovelace/water-tank
+
+  - alias: Water Pump Off - Sensors Offline
+    id: water_pump_off_sensors_offline
+    description: Stops the pump when the tank's board has sent no water level for 5 minutes. The level normally changes about every 10 seconds.
+    mode: single
+    triggers:
+      - trigger: template
+        value_template: >
+          {{ is_state('switch.water_pump_relay_switch', 'on') and now() - states.switch.water_pump_relay_switch.last_changed > timedelta(minutes=5)
+             and now() - states.sensor.water_tank_water_level.last_updated > timedelta(minutes=5) }}
+    conditions:
+      - condition: state
+        entity_id: switch.water_pump_relay_switch
+        state: "on"
+    actions:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.water_pump_relay_switch
+      - if:
+          - condition: state
+            entity_id: sensor.water_tank_tank_state
+            state: "E"
+          - condition: state
+            entity_id: sensor.water_tank_mode
+            state: "100"
+        then:
+          - action: script.set_water_tank_mode
+            data:
+              mode: 102
+      - action: script.send_notification
+        data:
+          title: Water Pump Off
+          message: Water pump has been turned off because the tank's sensors have sent nothing for 5 minutes. Please check the sensor board
+          clickAction: /lovelace/water-tank
+
+  - alias: Water Pump Off - Power Cut
+    id: water_pump_off_power_cut
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: switch.water_pump_relay_switch
+        from: "on"
+        to: "unavailable"
+        for: "00:00:15"
+    actions:
+      - if:
+          - condition: state
+            entity_id: sensor.water_tank_tank_state
+            state: "E"
+          - condition: state
+            entity_id: sensor.water_tank_mode
+            state: "100"
+        then:
+          - action: script.set_water_tank_mode
+            data:
+              mode: 102
+      - action: script.send_notification
+        data:
+          title: Water Pump Off
+          message: Water pump has been turned off due to a power cut
+          clickAction: /lovelace/water-tank

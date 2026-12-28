@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Water tank sensor</title>
+<meta name="description" content="How to build a water tank sensor with an Arduino Nano and an ESP-01: level, full or not, pump flow, temperature and humidity in Home Assistant over MQTT, with automations for the pump.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+{{STYLE}}
+</head>
+<body>
+<div class="lang" role="group" aria-label="Language" translate="no"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="ml" lang="ml" aria-pressed="false">മലയാളം</button></div>
+
+<section class="band">
+<div class="wrap hero">
+  <figure>
+    <div class="dia">{{HERO}}</div>
+    <figcaption>What is measured where. Yellow dashes are sensor wires, blue dots are Wi-Fi. The drawing isn&rsquo;t to scale.<span class="swipe"> Swipe it sideways to see all of it.</span></figcaption>
+  </figure>
+  <div>
+    <h1>How full is the tank, and is the pump really pumping?</h1>
+    <p class="lead">Five sensors on a water tank and its pump pipe, read by an Arduino Nano and shown in Home Assistant.</p>
+    <ol class="steps">
+      <li><span>A pressure sensor, level with the bottom of the tank, turns the weight of the water into a level, 0 to 100&nbsp;%.</span></li>
+      <li><span>Two float switches answer yes or no: is the tank full, and is water coming in through the pipe?</span></li>
+      <li><span>A flow meter counts the litres the pump delivers, and a DHT22 reads the air&rsquo;s temperature and humidity.</span></li>
+      <li><span>The Nano sends a line of readings every 10 seconds to an ESP-01, which passes them to Home Assistant over MQTT.</span></li>
+    </ol>
+    <ul class="nav"><li><a href="#sensors">Sensors and wiring</a></li><li><a href="#circuit">Circuit and PCB</a></li><li><a href="#software">Software</a></li><li><a href="#code">Home Assistant and code</a></li><li><a href="#calibrate">Calibration</a></li><li><a href="#box">Box</a></li><li><a href="#parts">Parts</a></li></ul>
+    {{REPO}}
+  </div>
+</div>
+</section>
+
+<section class="band panel" id="sensors">
+<div class="wrap">
+  <h2>Sensors and wiring</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Sensor</th><th>What it tells you</th><th>Wires</th><th>Nano pin</th></tr></thead>
+    <tbody>
+      <tr><td>Pressure sensor, 0 to 0.2 MPa</td><td>Water level</td><td>5 V, GND, signal (0.5 to 4.5 V)</td><td>A0</td></tr>
+      <tr><td>Float switch in the tank, 3 wires</td><td>Full or not full</td><td>One end to 5 V, the other to GND, the common wire is the signal</td><td>D3, high = full</td></tr>
+      <tr><td>FSH01 float switch in the pipe, 2 wires</td><td>Whether water is coming in</td><td>One to D5, the other to GND</td><td>D5, low = water coming in</td></tr>
+      <tr><td>Flow meter</td><td>Litres per minute, and the total</td><td>5 V, GND, signal (pulses)</td><td>D2</td></tr>
+      <tr><td>DHT22</td><td>Air temperature and humidity</td><td>5 V, GND, data</td><td>D6</td></tr>
+    </tbody>
+  </table></div>
+  <div class="warn"><p><b>Never connect the 2-wire float switch between 5 V and GND.</b> It is a plain on/off switch, so closing it would short the supply. Only the 3-wire switch goes to both.</p></div>
+  <h3>Float switch in the pipe</h3>
+  <p>The pump&rsquo;s pipe comes in through the side of the tank, just above the rings. Inside the tank it ends in a 1 to 2 inch reducer, and the FSH01 sits in the top of the part that slopes at 45&deg;.</p>
+  <div class="two pipe">
+    <figure>{{PIPE_DRY}}<figcaption><b>No water: Dry Run is off.</b> The float is straight, and D5 is high.</figcaption></figure>
+    <figure>{{PIPE_FLOW}}<figcaption><b>Water flowing: Dry Run is on.</b> The water tilts the float up, and D5 is low.</figcaption></figure>
+  </div>
+  <p class="after">The name is misleading: Dry Run is <b>on while water is coming in</b>. The pump is running dry when it is on but Dry Run is off. The automations below stop it then.</p>
+  <h3>Float switch in the tank</h3>
+  <p>It hangs on its own wire through the top of the tank, beside the lid, so the lid still opens freely. A weight sits about halfway down the wire. The float tilts up when the tank is full and hangs down when it isn&rsquo;t.</p>
+  <p>The right wire length depends on your tank, so expect some trial and error:</p>
+  <ul class="tips">
+    <li>Move the weight up or down to change the height where the switch works.</li>
+    <li>A longer wire between the weight and the float puts the full and not full points further apart.</li>
+  </ul>
+  <h3>Pressure sensor and drain valve</h3>
+  <p>A pipe comes out of the side of the tank, near the bottom, and turns down past the platform to a T. The left side of the T turns up again to the pressure sensor. The bottom goes straight down to the valve that drains the tank.</p>
+  <figure class="plumb">{{PRESSURE}}<figcaption><b>The sensor sits almost level with the bottom of the tank,</b> so it reads the water above that height. The level can read low while the drain valve is open. The water for the house leaves the tank through a separate outlet, so using water doesn&rsquo;t disturb the reading.</figcaption></figure>
+  <h3>Good to know</h3>
+  <ul class="tips">
+    <li><b>Pressure sensor:</b> 0.2 MPa is about 20 m of water, far more than a tank needs. One metre of water changes the signal by only about 0.2 V, so the level moves in steps of about 1.7&nbsp;% on a 1.5 m tank.</li>
+    <li><b>Flow meter:</b> it goes in the pipe from the pump, with the arrow on its body pointing the way the water flows.</li>
+    <li><b>Pump:</b> a separate Wi-Fi relay switches it, controlled from Home Assistant. This board only measures: it doesn&rsquo;t switch the pump.</li>
+  </ul>
+</div>
+</section>
+
+<section class="band" id="circuit">
+<div class="wrap">
+  <h2>Circuit and PCB</h2>
+  <p>An LM2596 module turns the adapter&rsquo;s 12 V into 5 V for the Nano and the sensors. A small regulator makes 3.3 V from that for the ESP-01.</p>
+  <div class="sheet"><img src="schematic.svg" alt="Schematic of the V 2.0 board: power supply, sensor connectors with their pull-up and pull-down resistors, the Arduino Nano, the restart diodes and the ESP-01" loading="lazy"></div>
+  <p class="note">Wires with the same label are connected. <a href="watertank-schematic.pdf">Schematic as a PDF</a></p>
+
+  <div class="two">
+    <div>
+      <h3>Connectors, top to bottom</h3>
+      <div class="scroll"><table style="min-width:0">
+        <thead><tr><th>Connector</th><th>Pins</th></tr></thead>
+        <tbody>
+          <tr><td>SENSORS</td><td>D5 pipe switch, D3 tank switch, 5 V, A0 level, GND</td></tr>
+          <tr><td>DHT22</td><td>GND, D7 (not used), D6 data, 5 V</td></tr>
+          <tr><td>FLOW</td><td>GND, D2 signal, 5 V</td></tr>
+          <tr><td>POWER IN</td><td>+ and &minus; from the adapter</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">The three sensors on SENSORS share its 5 V and GND pins.</p>
+    </div>
+    <div>
+      <h3>Before you switch it on</h3>
+      <ul class="tips">
+        <li>Set the LM2596 module to 5.0 V with a multimeter <b>before</b> you fit the Nano and the ESP-01. New modules often come set higher.</li>
+        <li>The LM2596 needs about 7 V or more at its input to give a steady 5 V. The adapter used here is 12 V, 5 A, but the board needs far less current: 12 V, 1 A is enough.</li>
+        <li>Check that the LM2596 module&rsquo;s holes match the board: copies differ by a millimetre or so.</li>
+        <li>Fit the ESP-01 with its antenna towards the edge of the board.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 id="pcb">The board</h3>
+  <p>100 &times; 50 mm, two layers. Drag to turn it, scroll or pinch to zoom.</p>
+  <div id="pcbview" style="position:relative;height:min(60vh,480px);margin-top:16px;max-width:900px;border-radius:12px;overflow:hidden;background:var(--panel);touch-action:none" role="img" aria-label="3D view of the board, which you can turn and zoom: sensor connectors on the left, the ESP-01 in the middle at the top, the Arduino Nano at the top right and the LM2596 module below it">
+    <p id="pcbmsg" style="position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--mute)">Loading the 3D board&hellip;</p>
+  </div>
+  <div class="vctl" style="max-width:900px"><button id="pcbreset" type="button">Reset view</button></div>
+  <p style="margin-top:14px"><b>Files:</b> <a href="watertank-gerbers.zip" download>Gerber and drill files</a> (zip) &middot; <a href="BOM.csv" download>parts list</a> (CSV) &middot; <a href="watertank-schematic.pdf">schematic</a> (PDF)</p>
+  {{GERBER}}
+
+  <h3>What V 2.0 changes</h3>
+  <p>The board in use is V 1.0.1. V 2.0 is the same size and takes the same connectors, Nano pins and software. It passes KiCad&rsquo;s checks, but it <b>hasn&rsquo;t been made or tested yet</b>.</p>
+  <ul class="tips">
+    <li>The ESP-01&rsquo;s CH_PD pin is held at 3.3 V (R6). It wasn&rsquo;t connected before.</li>
+    <li>D4 restarts the Nano through a diode (D1), and the ESP-01 restarts with it through D2. D4 used to drive the RESET pin directly, so pressing the Nano&rsquo;s reset button shorted D4&rsquo;s 5 V to GND.</li>
+    <li>R1 is now the DHT22&rsquo;s pull-up resistor. It used to sit between 5 V and GND, doing nothing.</li>
+    <li>The power tracks are wider, there&rsquo;s a ground plane underneath, and the pressure signal has a filter (R9 and C3).</li>
+    <li>Every connector pin is labelled, and there are three M3 mounting holes.</li>
+  </ul>
+  <div class="warn"><p><b>Have a V 1.0.1 board with a plain ESP-01?</b> With CH_PD unconnected, the ESP-01 may not start or may drop out at random. With the power off, solder a 10k resistor under the board between its CH_PD and VCC pads. RST sits between them: don&rsquo;t let the resistor touch it. An ESP-01S already has this resistor on the module.</p></div>
+</div>
+</section>
+
+<section class="band panel" id="software">
+<div class="wrap">
+  <h2>Software</h2>
+  <p>Two small PlatformIO projects: <code>firmware/nano</code> reads the sensors, <code>firmware/esp01</code> talks to Home Assistant.</p>
+  <div class="warn"><p><b>These versions haven&rsquo;t run on the real board yet.</b> They have been built for both chips and tested on a computer. The board in use still has older ones, without the calibration buttons.</p></div>
+  <div class="two">
+    <div>
+      <h3>The Nano</h3>
+      <ul class="tips">
+        <li><b>Every second</b> it reads the pressure sensor and notes the flow meter&rsquo;s pulses.</li>
+        <li><b>Every 10 seconds</b> it sends one line with all the readings. It also sends one when the tank&rsquo;s float switch changes.</li>
+        <li><b>The level and the flow</b> are averages of the last ten seconds.</li>
+        <li><b>The total</b> is saved every 50 L while water flows and a minute after it stops, so a power cut loses 50 L at most.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>The ESP-01</h3>
+      <ul class="tips">
+        <li>It connects to Wi-Fi and the MQTT server, and reconnects by itself.</li>
+        <li>It announces the sensors to Home Assistant, so they appear without any setup there.</li>
+        <li>After 60 seconds without readings, Home Assistant shows the sensors as unavailable. If only the DHT22 fails, its two values show as unknown.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Setting it up</h3>
+  <ol class="steps">
+    <li><span>In <code>firmware/esp01/include</code>, copy <code>secrets.example.h</code> to <code>secrets.h</code> and fill in your Wi-Fi and MQTT details. Git ignores that file.</span></li>
+    <li><span>Put the ESP-01 in a USB adapter with a programming switch and upload <code>firmware/esp01</code>.</span></li>
+    <li><span>With the ESP-01 <b>out of the board</b>, upload <code>firmware/nano</code> over USB. The two share the Nano&rsquo;s serial pins, so the upload fails with it in place.</span></li>
+    <li><span>Plug the ESP-01 into the board and switch it on. A device called Water Tank appears under MQTT in Home Assistant.</span></li>
+  </ol>
+  <p class="note">Updating a Nano that is already in use? Send <code>RESET</code> first (below), so its current total is saved and carries over.</p>
+
+  <h3>What Home Assistant gets</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Name</th><th>Value</th><th>MQTT topic</th></tr></thead>
+    <tbody>
+      <tr><td>Water Level</td><td>0 to 100 %</td><td><code>waterTank/waterLevel</code></td></tr>
+      <tr><td translate="no">Level Sensor Voltage</td><td>V, for calibrating the level</td><td><code>waterTank/levelVolts</code></td></tr>
+      <tr><td>Tank State</td><td>F full, E not full</td><td><code>waterTank/tankState</code></td></tr>
+      <tr><td>Dry Run</td><td>on while water is coming in</td><td><code>waterTank/dryRun</code></td></tr>
+      <tr><td>Incoming Water Flow</td><td>L/min</td><td><code>waterTank/incomingWaterFlow</code></td></tr>
+      <tr><td>Total Water Usage</td><td>litres pumped into the tank</td><td><code>waterTank/totalWaterUsage</code></td></tr>
+      <tr><td>Outside Temperature</td><td>&deg;C</td><td><code>waterTank/outsideTemp</code></td></tr>
+      <tr><td>Outside Humidity</td><td>%</td><td><code>waterTank/outsideHumidity</code></td></tr>
+      <tr><td>Mode</td><td>100 to 102</td><td><code>waterTank/mode</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>What you can send</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>In Home Assistant</th><th>Send</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Command Control</td><td><code>RESET</code></td><td>Saves the total and restarts both boards</td></tr>
+      <tr><td>Command Control</td><td><code>RESETW</code></td><td>Sets the total back to 0</td></tr>
+      <tr><td translate="no">Tank Is Empty Now, Tank Is Full Now</td><td>press</td><td>Stores the level right now as 0 % or 100 %</td></tr>
+      <tr><td translate="no">Empty Tank Voltage, Full Tank Voltage</td><td>a voltage</td><td>Sets the same two by hand</td></tr>
+      <tr><td translate="no">Reset Level Calibration</td><td>press</td><td>Goes back to 0.40 V and 0.69 V</td></tr>
+      <tr><td>Mode Control</td><td>100 to 102</td><td>Stores a mode for your automations to use. The board itself does nothing with it.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">The topics are <code>waterTank/command/set</code>, <code>waterTank/mode/set</code>, <code>waterTank/levelLow/set</code> and <code>waterTank/levelHigh/set</code>. The buttons send <code>EMPTY</code>, <code>FULL</code> and <code>RESETC</code> to the first one.</p>
+</div>
+</section>
+
+<section class="band" id="code">
+<div class="wrap">
+  <h2>Home Assistant and code</h2>
+  <p>This is the tank&rsquo;s view in Home Assistant:</p>
+  <figure class="shot"><img src="dashboard.webp" width="1568" height="1040" loading="lazy" alt="Screenshot of the Home Assistant dashboard: a gauge with the water level, the flow, the tank shown as full, water not flowing, and buttons for the mode, the pump and a reset"><figcaption>Top left: the level, and the flow while the tank fills. Top right: full or not, and whether water is coming in. Bottom: the mode, the pump, and a button that restarts the board.</figcaption></figure>
+
+  <h3>How the pump is controlled</h3>
+  <p>A Wi-Fi relay with ESPHome switches the pump. It sends a signal every 10 seconds, and counts as offline after 25 seconds without one. The mode decides what the automations may do:</p>
+  <div class="scroll"><table style="min-width:0">
+    <thead><tr><th>Mode</th><th>Number</th><th>What happens</th></tr></thead>
+    <tbody>
+      <tr><td>Auto</td><td>100</td><td>The pump starts when the tank is no longer full, and stops when it is.</td></tr>
+      <tr><td>Manual</td><td>101</td><td>You switch the pump yourself. The automations that stop it still work.</td></tr>
+      <tr><td>Queue</td><td>102</td><td>The tank needs water, but the pump couldn&rsquo;t run. It is tried again when the power is back, or after 2 hours.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>The automations</h3>
+  <div class="scroll"><table style="min-width:0">
+    <thead><tr><th>Automation</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td translate="no">Water Pump On - Low Water Level</td><td>Auto mode, and the tank hasn&rsquo;t been full for 2 minutes: starts the pump. If the relay is offline, it changes to queue instead.</td></tr>
+      <tr><td translate="no">Water Pump On - Mode Change &amp; Tank Empty</td><td>Manual is changed to auto while the tank isn&rsquo;t full: starts the pump, or changes to queue if the relay is offline.</td></tr>
+      <tr><td translate="no">Water Pump On - Power Restores</td><td>Queue mode, and the relay has been back online for 2 minutes: starts the pump.</td></tr>
+      <tr><td translate="no">Water Pump On - Retry</td><td>Queue mode for 2 hours: tries the pump again and counts the try.</td></tr>
+      <tr><td translate="no">Water Pump Turned On</td><td>The pump has run for 10 seconds in queue mode: changes back to auto.</td></tr>
+      <tr><td translate="no">Water Pump Off - Tank Full</td><td>The tank has been full for 1 minute: stops the pump. If you start the pump by hand on a full tank, it stops after 5 minutes.</td></tr>
+      <tr><td translate="no">Water Pump Off - No Water Flow</td><td>The pump has been on for 2 minutes and no water is coming in: stops it, and auto changes to queue. If a power meter shows that the motor has no power, the message says to check its MCB.</td></tr>
+      <tr><td translate="no">Water Pump Off - Low Water Flow</td><td>Water has stopped coming in for 2 minutes: stops the pump, and auto changes to queue. If a power meter shows that the motor has no power, the message says to check its MCB.</td></tr>
+      <tr><td translate="no">Water Pump Off - Time Exceeded</td><td>The pump has been on for an hour: stops it, and auto changes to queue.</td></tr>
+      <tr><td translate="no">Water Pump Off - Sensors Offline</td><td>The pump is on and the board has sent no water level for 5 minutes: stops the pump, and you get a message.</td></tr>
+      <tr><td translate="no">Water Pump Off - Power Cut</td><td>The relay disappears while the pump is on: auto changes to queue, and you get a message.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="warn"><p><b>Try every stop yourself before you leave the pump to it.</b> This is the setup in use. On 28 December 2026 it started the pump, stopped it when the water ran out, tried again and stopped at full, all by itself. Not tried with a real pump yet: a sensor dropout, a relay dropout or a Home Assistant restart while it runs, the 5-minute stop on a full tank, and the message about the MCB.</p></div>
+
+  <h3>Adding it to Home Assistant</h3>
+  <ol class="steps">
+    <li><span>Make a folder called <code>packages</code> next to <code>configuration.yaml</code>, and save the helpers, scripts and automations below in it as three files.</span></li>
+    <li><span>In <code>configuration.yaml</code>, add <code>packages: !include_dir_named packages</code> under <code>homeassistant:</code>, indented by two spaces.</span></li>
+    <li><span>Set <code>tank_capacity</code> in the helpers to your tank&rsquo;s litres, and <code>full_level</code> to the level it shows when the float switch says full. If your pump&rsquo;s relay isn&rsquo;t called <code>switch.water_pump_relay_switch</code>, change that name everywhere.</span></li>
+    <li><span>Have a power meter for the house or the pump in Home Assistant? Put its name in place of <code>sensor.mains_power_power</code> in the automations. A running pump should push it above 1000 W: if yours uses less, lower that number. Without a meter, everything still works, but the messages can&rsquo;t tell you about the MCB.</span></li>
+    <li><span>Add the heartbeat to the relay&rsquo;s ESPHome configuration and install it.</span></li>
+    <li><span>Check the configuration under Developer Tools, YAML, then restart Home Assistant.</span></li>
+    <li><span>Install <a href="https://github.com/custom-cards/button-card" target="_blank" rel="noopener noreferrer">button-card</a> from HACS, add a view to a dashboard, choose to edit it in YAML and paste the dashboard code.</span></li>
+  </ol>
+
+  <h3>All the code</h3>
+  <p>Open a file to read or copy it.</p>
+  {{CODE}}
+</div>
+</section>
+
+<section class="band panel" id="calibrate">
+<div class="wrap">
+  <h2>Calibration</h2>
+  <p>You calibrate the level from Home Assistant, and the Nano remembers it without power. The flow setting is at the top of <code>firmware/nano/src/main.cpp</code>: upload the Nano again after changing it.</p>
+  <div class="two">
+    <div>
+      <h3>Water level</h3>
+      <ol class="steps">
+        <li><span>In Home Assistant, open the Water Tank device under MQTT. The buttons are under Configuration.</span></li>
+        <li><span>When the tank is full to the top, press <b>Tank Is Full Now</b>.</span></li>
+        <li><span>When the tank is empty, press <b>Tank Is Empty Now</b>.</span></li>
+        <li><span>Next time the float switch changes to full, note the level and put it in <code>full_level</code> in the helpers.</span></li>
+      </ol>
+      <p class="note">The board starts with 0.40 V and 0.69 V, which is about 1.5 m of water. Can&rsquo;t empty the tank? Take Level Sensor Voltage at a water height you know, subtract 0.2 V for each metre of water above the sensor, and type the result in <b>Empty Tank Voltage</b>.</p>
+    </div>
+    <div>
+      <h3>Water flow</h3>
+      <ol class="steps">
+        <li><span>Note Total Water Usage, then let the pump fill a container of known size through the meter.</span></li>
+        <li><span>Divide the litres Home Assistant counted by the real litres.</span></li>
+        <li><span>Multiply <code>FLOW_SENSOR_CALIBRATION_FACTOR</code> by that number.</span></li>
+      </ol>
+      <p class="note">This meter uses 0.45: 0.45 pulses a second is 1 L/min. For example, if it counted 22 L and the container holds 20 L, the new factor is 0.45 &times; 22 &divide; 20 = 0.495.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="band" id="box">
+<div class="wrap">
+  <h2>The box</h2>
+  <p>A 3D-printed box for the wall, 79 mm wide (101 mm with the ears), 149 mm high and 47 mm deep. It seals when the lid snaps on, both round the edge and round the cables. Either version of the board fits.</p>
+  <div class="warn"><p><b>It hasn&rsquo;t been printed or tested yet.</b> The sizes come from the drawings, so check that the board and lid fit before you screw the box to the wall.</p></div>
+  <div class="boxpics">
+    <figure><svg viewBox="110 55 580 980" role="img" aria-label="The box seen from the front with the lid off: the board stands upright, the cables leave at the bottom"><image href="box-front.webp" width="800" height="1100"/><g class="dot"><g transform="translate(248 221)"><circle r="21"/><text y="9.4" text-anchor="middle" style="font-size:26px">1</text></g><g transform="translate(248 484)"><circle r="21"/><text y="9.4" text-anchor="middle" style="font-size:26px">1</text></g><g transform="translate(553 221)"><circle r="21"/><text y="9.4" text-anchor="middle" style="font-size:26px">1</text></g><g transform="translate(553 514)"><circle r="21"/><text y="9.4" text-anchor="middle" style="font-size:26px">1</text></g><g transform="translate(505 735)"><circle r="21"/><text y="9.4" text-anchor="middle" style="font-size:26px">2</text></g><g transform="translate(520 783)"><circle r="21"/><text y="9.4" text-anchor="middle" style="font-size:26px">3</text></g><g transform="translate(172 115)"><circle r="21"/><text y="9.4" text-anchor="middle" style="font-size:26px">4</text></g><g transform="translate(277 850)"><circle r="21"/><text y="9.4" text-anchor="middle" style="font-size:26px">5</text></g></g></svg><figcaption><b>Lid off</b></figcaption></figure>
+    <figure><svg viewBox="36 17 680 1149" role="img" aria-label="The inside of the lid, with the foam strip in its groove and the block that presses on the cables"><image href="box-lid.webp" width="800" height="1100"/><g class="dot"><g transform="translate(205 560)"><circle r="24.6"/><text y="11" text-anchor="middle" style="font-size:30.5px">6</text></g><g transform="translate(465 245)"><circle r="24.6"/><text y="11" text-anchor="middle" style="font-size:30.5px">7</text></g><g transform="translate(176 480)"><circle r="24.6"/><text y="11" text-anchor="middle" style="font-size:30.5px">8</text></g></g></svg><figcaption><b>Inside of the lid</b></figcaption></figure>
+    <figure><svg viewBox="135 25 580 980" role="img" aria-label="The closed box as it hangs on the wall, cables at the bottom"><image href="box-wall.webp" width="800" height="1100"/><g class="dot"></g></svg><figcaption><b>On the wall</b></figcaption></figure>
+  </div>
+  <div class="two pipe" style="margin-top:20px">
+    <figure><svg viewBox="742 84 226 134" role="img" aria-label="Cut through the top edge: the rim of the box presses into the foam strip in the lid"><image href="box-cut.webp" width="1400" height="2240"/><g class="dot"><g transform="translate(926 139)"><circle r="9.5"/><text y="4.3" text-anchor="middle" style="font-size:12px">6</text></g><g transform="translate(790 101)"><circle r="9.5"/><text y="4.3" text-anchor="middle" style="font-size:12px">8</text></g></g></svg><figcaption><b>Lid closed, cut through the top edge.</b> The box&rsquo;s rim presses into the foam strip.</figcaption></figure>
+    <figure><svg viewBox="430 1485 560 332" role="img" aria-label="Cut through the cable hole: the block on the lid squeezes the foam around the cables"><image href="box-cut.webp" width="1400" height="2240"/><g class="dot"><g transform="translate(502 1643)"><circle r="20"/><text y="9.0" text-anchor="middle" style="font-size:25px">3</text></g><g transform="translate(820 1640)"><circle r="20"/><text y="9.0" text-anchor="middle" style="font-size:25px">7</text></g><g transform="translate(740 1766)"><circle r="20"/><text y="9.0" text-anchor="middle" style="font-size:25px">5</text></g><g transform="translate(920 1700)"><circle r="20"/><text y="9.0" text-anchor="middle" style="font-size:25px">6</text></g></g></svg><figcaption><b>Lid closed, cut through the cable hole.</b> The block squeezes the foam around the cables.</figcaption></figure>
+  </div>
+  <ol class="key">
+    <li>Four clips hold the board, no screws</li>
+    <li>Bar for a cable tie</li>
+    <li>Foam around the cables, two pieces</li>
+    <li>Four ears with 4.5 mm holes for wall screws</li>
+    <li>Two ledges to lift the lid from</li>
+    <li>Foam strip all round the lid</li>
+    <li>Block that presses on the cable foam</li>
+    <li>Eight snaps that hold the lid</li>
+  </ol>
+  <p class="note">The colours only tell the parts apart.</p>
+
+  <h3>Printing</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Part</th><th>Quantity</th><th>Size on the printer&rsquo;s bed</th><th>File</th></tr></thead>
+    <tbody>
+      <tr><td>Box</td><td>1</td><td>101 &times; 147 mm, 43 mm high</td><td><a href="box.stl" download>box.stl</a></td></tr>
+      <tr><td>Lid</td><td>1</td><td>79 &times; 149 mm, 21 mm high</td><td><a href="lid.stl" download>lid.stl</a></td></tr>
+    </tbody>
+  </table></div>
+  <ul class="ordchips" style="margin-top:16px"><li><b>Material</b>ASA</li><li><b>Colour</b>white or light grey</li><li><b>Layers</b>0.2 mm</li><li><b>Walls</b>4</li><li><b>Top and bottom</b>5 layers</li><li><b>Infill</b>30%</li><li><b>Supports</b>none</li></ul>
+  <p>ASA stands up to sunlight, and a light colour keeps the inside cooler. PETG is fine under a roof or indoors. Don&rsquo;t use PLA: it softens in the heat. Print both parts the way they lie in the files.</p>
+
+  <h3>Putting it together</h3>
+  <ol class="steps">
+    <li><span>Load the software first: the Nano&rsquo;s USB socket can&rsquo;t be reached in the box. To change it later, lift the Nano out of its sockets.</span></li>
+    <li><span>Stick the foam strip in the groove inside the lid, with the joint at the cable end.</span></li>
+    <li><span>Lay one piece of foam in the pocket behind the cable hole and the other on top, close the empty box and splash it with water. If the inside stays dry, take the lid and the top piece off again.</span></li>
+    <li><span>Screw the box to the wall with the cable hole at the bottom.</span></li>
+    <li><span>Push the board in, sensor connectors down, until the four clips click.</span></li>
+    <li><span>Bring the cables in through the hole, one plug at a time, and connect them. Tie them to the bar.</span></li>
+    <li><span>Lay the second piece of foam over the cables and snap the lid on. To open it, twist a flat screwdriver at one of the two ledges.</span></li>
+  </ol>
+  <p class="note">It&rsquo;s meant to keep out rain, dust and insects, not to go under water.</p>
+</div>
+</section>
+
+<section class="band panel" id="parts">
+<div class="wrap">
+  <h2>Parts</h2>
+  <p class="total"><span data-u>Everything with a price: about</span> &#8377;{{TOTAL}}</p>
+  <p>Prices are from robu.in on 27 December 2026, with GST, for the quantity shown. A price opens robu&rsquo;s page, and a highlighted name opens the page of the part used here.</p>
+  <ul class="tips" style="margin-bottom:12px">
+    <li><b>Similar:</b> robu&rsquo;s price for another model of the same kind. It shows what to expect to pay; check that it fits before you buy it.</li>
+    <li><b>Estimate:</b> no matching product page. The circuit board is a robu quote for five boards of about the same size, and the box is worked out from what other prints cost there. Upload the files for a real quote.</li>
+    <li><b>No price:</b> pipe fittings, foam and screws, from a local shop.</li>
+  </ul>
+  <p class="note">Out of stock at robu that day: the pressure sensor, flow sensor, LM2596 module, 4-pin JST cable, 3-pin terminal and female headers.</p>
+  <div class="shopwrap">{{PARTS}}</div>
+</div>
+</section>
+
+{{LANG}}
+{{SCRIPTS}}
+</body>
+</html>

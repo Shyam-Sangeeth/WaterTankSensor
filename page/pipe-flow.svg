@@ -1,0 +1,17 @@
+<svg viewBox="0 48 532 298" role="img" aria-label="The reducer cut open with water flowing from the 1 inch pipe to the 2 inch end: the water tilts the float up."><defs><marker id="ar-flow" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="var(--wave)"/></marker><marker id="ak-flow" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="var(--ink)"/></marker></defs>
+  <g transform="translate(522 0) scale(-1 1)">  
+  <path d="M78 74V340" stroke="var(--ink)" stroke-width="9"/>
+  <rect x="62" y="160" width="32" height="120" rx="4" fill="var(--steel)"/>
+  <rect x="58" y="173" width="40" height="94" fill="var(--bg)"/>
+  <path d="M10 173H203L225 151H330Q400 156 450 205Q506 226 512 336H470Q468 317 450 317H253L203 267H10Z" fill="var(--liq)"/>
+  <path d="M10 170H200L250 120H450M10 270H200L250 320H450" fill="none" stroke="var(--steel)" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M16 220H52" stroke="var(--wave)" stroke-width="4" marker-end="url(#ar-flow)"/><path d="M110 220H165" stroke="var(--wave)" stroke-width="4" marker-end="url(#ar-flow)"/><path d="M350 265H410" stroke="var(--wave)" stroke-width="4" marker-end="url(#ar-flow)"/><path d="M492 272V312" stroke="var(--wave)" stroke-width="4" marker-end="url(#ar-flow)"/><g transform="translate(259 179) rotate(-45)" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 4" opacity=".6"><rect x="-15" y="12" width="30" height="78" rx="13"/></g><path d="M340 250Q364 230 367 202" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ak-flow)"/>
+  <g transform="translate(225 145) rotate(-45)">
+    <path d="M0 -38V-62" stroke="var(--gel)" stroke-width="5"/><rect x="-13" y="-42" width="26" height="24" rx="4" fill="var(--red)"/>
+    <rect x="-23" y="-19" width="46" height="13" rx="3" fill="var(--ink)"/><rect x="-11" y="-8" width="22" height="46" fill="var(--red)"/><rect x="-20" y="6" width="40" height="8" rx="2" fill="var(--ink)"/>
+  </g>
+  <g transform="translate(259 179) rotate(-88)"><rect x="-15" y="12" width="30" height="78" rx="13" fill="var(--red)"/><path d="M0 0V20" stroke="var(--red)" stroke-width="10"/><circle r="6" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.5"/></g>
+  
+  
+  </g><text x="454" y="92">outside</text><text x="432" y="92" text-anchor="end">in the tank</text><text x="418" y="156" text-anchor="end">1&#8243; pipe</text><text x="144" y="108" text-anchor="end">2&#8243; end</text><text x="300" y="72" text-anchor="end">FSH01 switch in the 45&#176; part</text>
+</svg>

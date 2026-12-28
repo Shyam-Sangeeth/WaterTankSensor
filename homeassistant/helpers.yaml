@@ -1,0 +1,45 @@
+# Helpers for the water tank and its pump. They can also be made by hand under Settings > Devices & services > Helpers.
+input_number:
+  water_pump_auto_retry_counter:      # how often the pump was tried again; back to 0 when the tank is full
+    name: Water Pump Auto Retry Counter
+    icon: mdi:counter
+    min: 0
+    max: 100
+    step: 1
+
+template:
+  - sensor:
+      - name: Total Water Usage       # for the Energy dashboard
+        unique_id: total_water_usage_helper
+        state: "{{ states('sensor.water_tank_total_water_usage') }}"
+        availability: "{{ has_value('sensor.water_tank_total_water_usage') }}"
+        unit_of_measurement: L
+        device_class: water
+        state_class: total_increasing
+
+      - name: Time For Tank Fill      # minutes until the tank is full at the present flow
+        unique_id: time_for_tank_fill_helper
+        icon: mdi:clock-time-four
+        unit_of_measurement: min
+        state: >
+          {% set tank_capacity = 1000 %}
+          {% set full_level = 93 %}   {# the level in % when the float switch shows Full #}
+          {% set level = states('sensor.water_tank_water_level') | float(0) %}
+          {% set flow = states('sensor.water_tank_incoming_water_flow') | float(0) %}
+          {% if flow > 0 %}
+            {{ ([full_level - level, 0] | max * tank_capacity / 100 / flow) | round(1) }}
+          {% else %}
+            0
+          {% endif %}
+
+  - triggers:                         # the relay sends a heartbeat every 10 seconds
+      - trigger: event
+        event_type: esphome.heartbeat
+        event_data:
+          device: water-pump-relay
+    binary_sensor:
+      - name: Is Water Pump Relay Online
+        unique_id: is_water_pump_relay_online_helper
+        device_class: connectivity
+        state: "{{ true }}"
+        auto_off: "00:00:25"          # offline after 25 seconds without one

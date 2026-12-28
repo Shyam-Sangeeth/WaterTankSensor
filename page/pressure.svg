@@ -1,0 +1,18 @@
+<svg viewBox="10 56 750 566" role="img" aria-label="The pipe from the side of the tank, near its bottom, turns down past the platform to a T. The left side of the T goes to an elbow that turns up, with the pressure sensor on top, almost level with the bottom of the tank. The bottom of the T goes straight down to the drain valve, which is closed in normal use."><defs><marker id="ar-p" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="var(--wave)"/></marker></defs>
+<path d="M900 300H494Q480 300 480 286V262q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32V40H900Z" fill="var(--panel)"/><path d="M900 300H494Q480 300 480 286V262q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32V130H900Z" fill="var(--liq)"/>
+<path d="M480 130q14 -7 28 0t28 0t28 0t28 0t28 0t28 0t28 0t28 0t28 0t28 0t28 0t28 0t28 0t28 0t28 0" fill="none" stroke="var(--wave)" stroke-width="2.5"/>
+<path d="M900 300H494Q480 300 480 286V262q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32q-11 -16 0 -32V40" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>
+<path d="M440 303H900V334H440Z" fill="var(--line)" stroke="var(--steel)" stroke-width="2"/><path d="M704 334H744V616H704Z" fill="var(--line)" stroke="var(--steel)" stroke-width="2"/><path d="M20 617H900" stroke="var(--steel)" stroke-width="4"/>
+<g fill="none" stroke-linejoin="round"><path d="M430 262H380V312M380 342V438M380 390H332M280 390H230V342" stroke="var(--steel)" stroke-width="42"/><path d="M486 262H380V540M380 390H230V318" stroke="var(--steel)" stroke-width="32"/>
+<path d="M494 262H380V400M390 390H230V318" stroke="var(--liq)" stroke-width="20"/><path d="M380 380V460" stroke="var(--liq)" stroke-width="20"/><path d="M380 486V541" stroke="var(--bg)" stroke-width="20"/></g>
+<rect x="464" y="238" width="10" height="48" rx="3" fill="var(--steel)"/>
+<rect x="356" y="450" width="48" height="54" rx="7" fill="var(--steel)" stroke="var(--ink)" stroke-width="2.5"/><path d="M404 477H434" stroke="var(--ink)" stroke-width="7"/><rect x="422" y="469" width="44" height="16" rx="6" fill="var(--ink)"/>
+<path d="M380 550V590" stroke="var(--wave)" stroke-width="4" stroke-dasharray="8 6" marker-end="url(#ar-p)"/>
+<rect x="212" y="304" width="36" height="16" rx="3" fill="var(--ink)"/><rect x="219" y="288" width="22" height="17" fill="var(--steel)"/><rect x="207" y="232" width="46" height="57" rx="7" fill="var(--red)"/>
+<path d="M230 230V96H60" fill="none" stroke="var(--gel)" stroke-width="3" stroke-dasharray="8 6"/>
+<path d="M100 300H432" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 6" opacity=".6"/>
+<g class="k"><text x="60" y="84">to the Nano</text><text x="194" y="254" text-anchor="end" class="h">Pressure sensor</text><text x="194" y="281" text-anchor="end">pointing up</text>
+<text x="20" y="324">tank&#8217;s bottom</text><text x="20" y="351">level</text>
+<text x="560" y="224" class="h">Water tank</text><text x="560" y="327" class="h">Platform</text>
+<text x="372" y="226" text-anchor="middle">elbow, down</text><text x="230" y="446" text-anchor="middle">elbow, up</text><text x="414" y="396" class="h">T</text>
+<text x="482" y="475" class="h">Drain valve</text><text x="482" y="503">normally closed</text><text x="406" y="580">drain, down</text></g></svg>

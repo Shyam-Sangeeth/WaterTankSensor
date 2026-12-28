@@ -1,0 +1,88 @@
+script:
+  set_water_tank_mode:
+    alias: Set Water Tank Mode
+    description: 100 auto, 101 manual, 102 queue
+    mode: queued
+    fields:
+      mode:
+        name: Mode
+        required: true
+        selector:
+          number:
+            min: 100
+            max: 102
+            step: 1
+    sequence:
+      - action: mqtt.publish
+        data:
+          topic: waterTank/mode/set
+          payload: "{{ mode }}"
+
+  water_pump_on_off:
+    alias: Water Pump On Off
+    description: Switches the pump and tells everyone who did it
+    mode: queued
+    fields:
+      user:
+        name: User
+        selector:
+          text:
+    sequence:
+      - choose:
+          - conditions:
+              - condition: state
+                entity_id: switch.water_pump_relay_switch
+                state: "on"
+            sequence:
+              - action: switch.turn_off
+                target:
+                  entity_id: switch.water_pump_relay_switch
+              - action: script.send_notification
+                data:
+                  title: Water Pump Off
+                  message: "Water pump has been turned off by {{ user }}"
+          - conditions:
+              - condition: state
+                entity_id: switch.water_pump_relay_switch
+                state: "off"
+            sequence:
+              - action: switch.turn_on
+                target:
+                  entity_id: switch.water_pump_relay_switch
+              - action: script.send_notification
+                data:
+                  title: Water Pump On
+                  message: "Water pump has been turned on by {{ user }}"
+        default:                      # the relay is offline
+          - action: script.send_notification
+            data:
+              title: Water Pump Error
+              message: "{{ user | default('Someone') }} tried to switch the water pump, but its relay is offline"
+              clickAction: /lovelace/water-tank
+
+  send_notification:                  # change notify.notify to message only some phones
+    alias: Send Notification
+    mode: queued
+    fields:
+      title:
+        name: Title
+        required: true
+        selector:
+          text:
+      message:
+        name: Message
+        required: true
+        selector:
+          text:
+      clickAction:
+        name: Click action
+        description: The page a tap on the notification opens
+        selector:
+          text:
+    sequence:
+      - action: notify.notify
+        data:
+          title: "{{ title }}"
+          message: "{{ message }}"
+          data:
+            clickAction: "{{ clickAction | default('/lovelace/water-tank') }}"

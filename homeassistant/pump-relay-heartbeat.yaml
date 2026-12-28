@@ -1,0 +1,9 @@
+# Add to the pump relay's ESPHome configuration. Home Assistant has to allow the relay to send events:
+# Settings > Devices & services > ESPHome > the relay > Configure > Allow the device to perform Home Assistant actions.
+interval:
+  - interval: 10s
+    then:
+      - homeassistant.event:
+          event: esphome.heartbeat
+          data:
+            device: water-pump-relay

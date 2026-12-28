@@ -1,0 +1,184 @@
+# One view of a dashboard. The coloured buttons need button-card, from HACS: https://github.com/custom-cards/button-card
+type: sections
+title: Water Tank
+path: water-tank
+icon: mdi:storage-tank
+max_columns: 2
+sections:
+  - type: grid
+    cards:
+      - type: vertical-stack
+        title: Sensors
+        cards:
+          - type: gauge
+            entity: sensor.water_tank_water_level
+            name: Water Level
+            unit: "%"
+            min: 0
+            max: 100
+            needle: true
+            severity:
+              green: 70
+              yellow: 30
+              red: 0
+          - type: sensor
+            entity: sensor.water_tank_incoming_water_flow
+            name: Water Flow (Filling)
+            icon: mdi:waves-arrow-right
+            unit: L/min
+            graph: line
+            detail: 1
+            hours_to_show: 24
+            limits:
+              min: 0
+              max: 120
+
+  - type: grid
+    cards:
+      - type: vertical-stack
+        title: Tank State
+        cards:
+          - type: custom:button-card
+            entity: sensor.water_tank_tank_state
+            show_state: false
+            size: 120px
+            name: |
+              [[[
+                if (entity.state === 'F') return 'Full';
+                if (entity.state !== 'E') return 'Error';
+                const time = states['sensor.time_for_tank_fill'];
+                return time && time.state > 0 ? `Fills in ${time.state} min` : 'Need Filling';
+              ]]]
+            icon: |
+              [[[
+                return entity.state === 'E' ? 'mdi:storage-tank-outline' : entity.state === 'F' ? 'mdi:storage-tank' : 'mdi:alert-box';
+              ]]]
+            styles:
+              icon:
+                - color: |
+                    [[[ return entity.state === 'F' ? 'green' : 'red'; ]]]
+          - type: custom:button-card
+            entity: binary_sensor.water_tank_dry_run   # on = water is coming in
+            show_state: false
+            size: 130px
+            name: |
+              [[[
+                return entity.state === 'on' ? 'Water Flowing' : entity.state === 'off' ? 'Water Not Flowing' : 'Error';
+              ]]]
+            icon: |
+              [[[
+                return entity.state === 'on' ? 'mdi:water' : entity.state === 'off' ? 'mdi:water-off' : 'mdi:alert-box';
+              ]]]
+            styles:
+              icon:
+                - color: |
+                    [[[
+                      return entity.state === 'on' ? '#ffc009' : entity.state === 'off' ? '' : 'red';
+                    ]]]
+
+  - type: grid
+    column_span: 2                                 # a full-width row at the bottom on a wide screen
+    cards:
+      - type: vertical-stack
+        title: Controls
+        grid_options:
+          columns: full
+        cards:
+          - type: horizontal-stack
+            cards:
+              - type: custom:button-card
+                entity: sensor.water_tank_mode
+                name: Mode
+                show_state: false
+                size: min(100%, 90px)
+                icon: |
+                  [[[
+                    return entity.state === '100' ? 'mdi:alpha-a-circle' :
+                           entity.state === '101' ? 'mdi:alpha-m-circle' :
+                           entity.state === '102' ? 'mdi:alpha-q-circle' :
+                           'mdi:alert-circle';
+                  ]]]
+                styles:
+                  icon:
+                    - color: |
+                        [[[
+                          return entity.state === '100' ? 'green' : entity.state === '101' ? 'orange' : 'red';
+                        ]]]
+                tap_action:                        # auto <-> manual; queue goes to auto once the tank is full
+                  action: |
+                    [[[
+                      const full = states['sensor.water_tank_tank_state'].state === 'F';
+                      return ['100', '101'].includes(entity.state) || (entity.state === '102' && full) ? 'call-service' : 'none';
+                    ]]]
+                  service: mqtt.publish
+                  service_data:
+                    topic: waterTank/mode/set
+                    payload: |
+                      [[[ return entity.state === '100' ? '101' : '100'; ]]]
+                  confirmation:
+                    text: |
+                      [[[
+                        return entity.state === '100' ? 'Switching from AUTO to MANUAL mode. Continue?' :
+                               entity.state === '101' ? 'Switching from MANUAL to AUTO mode. Continue?' :
+                               'Queue mode active. Switching to AUTO mode. Continue?';
+                      ]]]
+                hold_action:                       # hold: queue to manual
+                  action: |
+                    [[[ return entity.state === '102' ? 'call-service' : 'none'; ]]]
+                  service: mqtt.publish
+                  service_data:
+                    topic: waterTank/mode/set
+                    payload: "101"
+                  confirmation:
+                    text: Queue mode active. Force switch to MANUAL mode. Are you sure?
+
+              - type: custom:button-card
+                entity: switch.water_pump_relay_switch
+                show_state: false
+                size: min(100%, 90px)
+                name: |
+                  [[[
+                    const retry = states['input_number.water_pump_auto_retry_counter']?.state;
+                    return retry > 0 ? `Pump | Retry: ${parseInt(retry)}` : 'Pump';
+                  ]]]
+                icon: |
+                  [[[
+                    return entity.state === 'on' ? 'mdi:pump' : entity.state === 'off' ? 'mdi:pump-off' : 'mdi:alert-circle';
+                  ]]]
+                tap_action:                        # only while the relay is online
+                  action: |
+                    [[[
+                      return states['binary_sensor.is_water_pump_relay_online']?.state === 'on' ? 'call-service' : 'none';
+                    ]]]
+                  service: script.water_pump_on_off
+                  service_data:
+                    user: |
+                      [[[ return user.name ]]]
+                styles:
+                  card:
+                    - opacity: |
+                        [[[
+                          return states['binary_sensor.is_water_pump_relay_online']?.state === 'on' ? '1.0' : '0.4';
+                        ]]]
+                  icon:
+                    - color: |
+                        [[[
+                          return entity.state === 'on' ? '#ffc009' : entity.state === 'off' ? '' : 'red';
+                        ]]]
+
+              - type: button
+                entity: text.water_tank_command_control
+                name: Reset
+                icon: mdi:restart
+                icon_height: 44px
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: mqtt.publish
+                  data:
+                    topic: waterTank/command/set
+                    payload: RESET
+                  confirmation:
+                    text: Are you sure?
+                hold_action:
+                  action: none

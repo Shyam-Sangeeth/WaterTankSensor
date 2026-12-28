@@ -1,0 +1,27 @@
+part,each,count,kind,link
+"Pressure sensor, 0 to 0.2 MPa, 5 V, G1/4 thread",1009,1,,https://robu.in/product/0-2mpa-stainless-steel-pressure-transducer-sensor/
+"Float switch, 3 wires",249,1,similar,https://robu.in/product/square-2m-float-switch-for-industry-pump-tank-sensor/
+"Float switch FSH01, horizontal",119,1,similar,https://robu.in/product/side-mounted-small-float-level-control-switch-plastic-float-switch-55mm/
+Water flow sensor,779,1,similar,https://robu.in/product/fs400a-water-flow-sensor/
+DHT22,110,1,,https://robu.in/product/dht22-digital-temperature-humidity-sensor-temperature-humidity-module-am2302/
+Power adapter,378,1,similar,https://robu.in/product/orange-12v-2a-power-supply-with-5-5mm-dc-plug-adapter/
+"USB adapter for the ESP-01, with a programming switch",79,1,similar,https://robu.in/product/ch340-usb-esp8266-wifi-module-adapter-board-computer-phone-wifi-wireless-communication-microcontroller-development/
+U1,220.77,1,,https://robu.in/product/arduino-nano-v3-0-ch340-chip-mini-usb-cable/
+U2,129,1,,https://robu.in/product/esp-01-esp8266-serial-wifi-wireless-transceiver-module/
+U3,49,1,,https://robu.in/product/lm2596s-dc-dc-buck-converter-power-supply/
+U4,10,1,,https://robu.in/product/ams1117-3-3v-1a-sot-223-voltage-regulator-ic-pack-of-5-ics/
+C1,10,1,,https://robu.in/product/ers1em102g20ot-aishi-1000uf-25v-%c2%b120-plugind10x20mm-aluminum-electrolytic-capacitors-leaded-rohs/
+C2,4.49,1,,https://robu.in/product/25yxf100mefcta6-3x11-rubycon-100uf-25v-%c2%b120-plugind6-3xl11mm-aluminum-electrolytic-capacitors-leaded-rohs/
+"C3, C5",1,2,estimate,
+C4,0.75,1,,https://robu.in/product/0-01uf-103-ceramic-capacitor-dip-pack-of-50/
+"R1, R2, R3, R4, R5, R6",2.17,6,estimate,
+"R7, R9",2.17,2,estimate,
+R8,2.17,1,estimate,
+"D1, D2",4.04,2,,https://robu.in/product/1n5819-ap-mcc-40v-1a-600mv1a-do-41-schottky-diodes-rohs/
+J1,20,1,,https://robu.in/product/5-pin-jst-xh-2-54mm-pitch-plug-and-socket-with-cable-4-pcs/
+J3,17,1,,https://robu.in/product/4-pin-jst-xh-2-54mm-pitch-plug-and-socket-with-cable-5-pcs/
+J4,11,1,,https://robu.in/product/kf301-3-pin-5-08mm-pitch-plug-in-screw-terminal-block-connector-pack-of-5/
+J2,9,1,,https://robu.in/product/kf301-2-pin-5-08mm-pitch-plug-in-screw-terminal-block-connector-pack-of-5/
+"Female headers, 2.54 mm: two 1 x 15 and one 2 x 4",12,2,,https://robu.in/product/2-54mm-1x40-pin-female-single-row-header-strip-pack-of-10/
+"Circuit board, V 2.0",310,5,estimate,
+Printed box and lid,700,1,estimate,

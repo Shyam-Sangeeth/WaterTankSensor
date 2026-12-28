@@ -1,0 +1,17 @@
+Ref,Value,Part,Qty,Note
+U1,Arduino Nano,Module on two 1x15 female headers,1,
+U2,ESP-01 or ESP-01S,Module on a 2x4 female header,1,Take it out before uploading to the Nano
+U3,LM2596,Step-down module,1,Set to 5.0 V before fitting the Nano and ESP-01
+U4,IL1117C-3.3,3.3 V regulator SOT-223,1,Any 1117-3.3 in SOT-223
+C1,1000uF 25V,"Electrolytic, 10 mm wide, 5 mm lead spacing",1,
+C2,100uF 25V,"Electrolytic, 6.3 mm wide, 2.5 mm lead spacing",1,
+"C3, C5",100nF,"Ceramic, 5 mm lead spacing",2,New on V 2.0
+C4,10nF,"Ceramic, 5 mm lead spacing",1,New on V 2.0
+"R1, R2, R3, R4, R5, R6",10k,0.25 W,6,R1 is now the DHT22 pull-up; R5 and R6 hold RST and CH_PD at 3.3 V
+"R7, R9",1k,0.25 W,2,R9 is new on V 2.0
+R8,2k,0.25 W,1,
+"D1, D2",1N5819,Schottky diode DO-41,2,New on V 2.0
+J1,JST XH 5 pin,Vertical header,1,SENSORS
+J3,JST XH 4 pin,Vertical header,1,DHT22
+J4,Terminal 3 pin 5.08 mm,Screw terminal,1,FLOW
+J2,Terminal 2 pin 5.08 mm,Screw terminal,1,Power in
