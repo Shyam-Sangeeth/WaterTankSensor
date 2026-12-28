@@ -1,20 +1,33 @@
 // Including libraries
 #include <Arduino.h>
 #include <ESP8266WiFi.h>
+#include <ESP8266WebServer.h>
+#include <ESP8266HTTPUpdateServer.h>
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
 #include "secrets.h" // copy secrets.example.h to secrets.h and fill it in
 // Defining constants
+#define FIRMWARE_VERSION "2.2.0"
 #define WIFI_HOST_NAME "Water-Tank"
+#define UPDATE_PAGE "/update"
+#define UPDATE_USER "admin" // its password is UPDATE_PASSWORD in secrets.h: without one, there is no update page
 #define MQTT_PORT 1883
 #define MQTT_CONNECTION_ID "water_tank_01"
 #define SENSOR_EXPIRE_AFTER 60 // seconds without a reading before Home Assistant shows "unavailable"
 // Creating objects
 WiFiClient wifiClient;
 PubSubClient client(wifiClient);
+#ifdef UPDATE_PASSWORD
+static_assert(sizeof(UPDATE_PASSWORD) > 12, "UPDATE_PASSWORD needs at least 12 characters: with an empty one, anyone could update the ESP-01");
+ESP8266WebServer server(80);
+ESP8266HTTPUpdateServer updater;
+#endif
 // Declaring functions
 void connectWifi();
 void reconnect();
+void startUpdatePage();
+void handleUpdatePage();
+void waitWithUpdatePage(unsigned long ms);
 void mqttAutoDiscovery();
 void handleIncomingMessage(char *topic, byte *payload, unsigned int length);
 void publishSensorData(const char *topic, int value, bool retain = false);
@@ -29,6 +42,7 @@ void setup()
   Serial.setRxBufferSize(512); // a line can reach about 210 characters, close to the usual 256
   Serial.begin(115200);
   connectWifi();
+  startUpdatePage(); // before MQTT, so a wrong MQTT setting can still be fixed over Wi-Fi
   client.setServer(MQTT_SERVER, MQTT_PORT);
   client.setCallback(handleIncomingMessage);
   client.setBufferSize(1024);
@@ -72,6 +86,7 @@ void loop()
     }
   }
   client.loop();
+  handleUpdatePage();
   delay(100);
 }
 
@@ -96,8 +111,34 @@ void reconnect()
     }
     else
     {
-      delay(5000);
+      waitWithUpdatePage(5000);
     }
+  }
+}
+
+// A page on the home network where a new firmware.bin can be uploaded. The ESP-01 restarts with it by itself
+void startUpdatePage()
+{
+#ifdef UPDATE_PASSWORD
+  updater.setup(&server, UPDATE_PAGE, UPDATE_USER, UPDATE_PASSWORD);
+  server.begin();
+#endif
+}
+
+void handleUpdatePage()
+{
+#ifdef UPDATE_PASSWORD
+  server.handleClient();
+#endif
+}
+
+void waitWithUpdatePage(unsigned long ms)
+{
+  unsigned long start = millis();
+  while (millis() - start < ms)
+  {
+    handleUpdatePage();
+    delay(10);
   }
 }
 
@@ -108,8 +149,11 @@ void addDevice(JsonDocument &json)
   deviceObj["ids"] = "water_tank_01";
   deviceObj["mf"] = "Shyam Sangeeth";
   deviceObj["mdl"] = "ESP01";
-  deviceObj["sw"] = "2.1.0";
+  deviceObj["sw"] = FIRMWARE_VERSION;
   deviceObj["hw"] = "3.0.0";
+#ifdef UPDATE_PASSWORD
+  deviceObj["cu"] = "http://" + WiFi.localIP().toString() + UPDATE_PAGE; // the "Visit" link in Home Assistant
+#endif
 }
 
 void mqttAutoDiscovery()

@@ -161,6 +161,15 @@
   </ol>
   <p class="note">Updating a Nano that is already in use? Send <code>RESET</code> first (below), so its current total is saved and carries over.</p>
 
+  <h3>Updating the ESP-01 over Wi-Fi</h3>
+  <p>The first upload goes over USB. After that, the ESP-01 can stay in the board if you set an <code>UPDATE_PASSWORD</code> of at least 12 characters in <code>secrets.h</code>. Without one, it has no update page.</p>
+  <ol class="steps">
+    <li><span>Build <code>firmware/esp01</code>. The new program is <code>.pio/build/esp01_1m/firmware.bin</code>.</span></li>
+    <li><span>On the same network, open the Water Tank device in Home Assistant and choose <b>Visit</b>. Log in as <code>admin</code> with that password.</span></li>
+    <li><span>Under Firmware, choose the file and press <b>Update Firmware</b>. The ESP-01 restarts by itself.</span></li>
+  </ol>
+  <p class="note">Check the Wi-Fi details in <code>secrets.h</code> before each update: with wrong ones, only USB helps. The Nano is always updated over USB.</p>
+
   <h3>What Home Assistant gets</h3>
   <div class="scroll"><table>
     <thead><tr><th>Name</th><th>Value</th><th>MQTT topic</th></tr></thead>

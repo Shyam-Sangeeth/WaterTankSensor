@@ -5,3 +5,6 @@
 #define MQTT_SERVER "192.168.1.10"
 #define MQTT_USERNAME "your-mqtt-user"
 #define MQTT_PASSWORD "your-mqtt-password"
+// Turns on a page for updating the ESP-01 over Wi-Fi (user name: admin). Remove the // and choose your own password,
+// at least 12 characters.
+// #define UPDATE_PASSWORD ""

@@ -151,6 +151,9 @@ Both are PlatformIO projects: `nanoatmega328new` for the Nano, `esp01_1m` for th
 
 - **Nano:** take the ESP-01 out of its socket first. It shares D0 and D1 with the USB port.
 - **ESP-01:** use a USB adapter with a programming switch, outside the board.
+- **ESP-01 over Wi-Fi, after the first time:** set an `UPDATE_PASSWORD` of at least 12 characters in `secrets.h`. The ESP-01 then
+  has a page at `http://<its address>/update` (user name `admin`) that takes a new `firmware.bin`. The Water Tank device in Home
+  Assistant links to it as "Visit". The page also works while MQTT is down. Without the password there is no page.
 
 The versions below are the ones it was last built with:
 
