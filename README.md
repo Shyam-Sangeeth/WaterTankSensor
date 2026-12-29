@@ -216,3 +216,7 @@ directly. After changing the board, run `sh pcb/export.sh` and `sh page/board-3d
 It's in English and Malayalam: the switch at the top changes all of it, and `?lang=ml` opens it in Malayalam. The
 Malayalam is in `page/ml.json`. After changing any English text, follow `translate/README.md`: text without a
 translation shows in English.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). It covers everything here: the programs, the board, the box, the Home Assistant code and the guide.
