@@ -206,7 +206,7 @@
 <div class="wrap">
   <h2>Home Assistant and code</h2>
   <p>This is the tank&rsquo;s view in Home Assistant:</p>
-  <figure class="shot"><img src="dashboard.webp" width="1568" height="1040" loading="lazy" alt="Screenshot of the Home Assistant dashboard: a gauge with the water level, the flow, the tank shown as full, water not flowing, and buttons for the mode, the pump and a reset"><figcaption>Top left: the level, and the flow while the tank fills. Top right: full or not, and whether water is coming in. Bottom: the mode, the pump, and a button that restarts the board.</figcaption></figure>
+  <figure class="shot"><img src="dashboard.webp" width="1568" height="725" loading="lazy" alt="Screenshot of the Home Assistant dashboard: a gauge with the water level and the tank shown as full, the pump with a Start button, no water coming in, the mode, a reset button and a graph of the flow"><figcaption>Left: the level, and full, empty or the minutes left. Right: the pump, whether water is coming in, the mode, and a button that restarts the board. The water card turns red when the pump runs without water. Bottom: the flow. On a phone, the cards sit in one column.</figcaption></figure>
 
   <h3>How the pump is controlled</h3>
   <p>A Wi-Fi relay with ESPHome switches the pump. It sends a signal every 10 seconds, and counts as offline after 25 seconds without one. The mode decides what the automations may do:</p>

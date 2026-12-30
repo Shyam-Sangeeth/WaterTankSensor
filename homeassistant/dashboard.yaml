@@ -1,4 +1,4 @@
-# One view of a dashboard. The coloured buttons need button-card, from HACS: https://github.com/custom-cards/button-card
+# One view of a dashboard. Most cards are button-card, from HACS: https://github.com/custom-cards/button-card
 type: sections
 title: Water Tank
 path: water-tank
@@ -8,22 +8,213 @@ sections:
   - type: grid
     cards:
       - type: vertical-stack
-        title: Sensors
+        grid_options:
+          columns: full
         cards:
-          - type: gauge
-            entity: sensor.water_tank_water_level
-            name: Water Level
-            unit: "%"
-            min: 0
-            max: 100
-            needle: true
-            severity:
-              green: 70
-              yellow: 30
-              red: 0
-          - type: sensor
+          # The tank: the level, with full, empty or the minutes left under it
+          - type: custom:button-card
+            entity: sensor.water_tank_tank_state
+            show_name: false
+            show_icon: false
+            show_state: false
+            triggers_update:
+              - sensor.time_for_tank_fill
+              - switch.water_pump_relay_switch
+            custom_fields:
+              gauge:
+                card:
+                  type: gauge
+                  entity: sensor.water_tank_water_level
+                  name: " "
+                  unit: "%"
+                  min: 0
+                  max: 100
+                  needle: true
+                  severity:
+                    green: 70
+                    yellow: 30
+                    red: 0
+              status: |
+                [[[
+                  const pump = states['switch.water_pump_relay_switch']?.state === 'on';
+                  const time = Number(states['sensor.time_for_tank_fill']?.state);
+                  let icon = 'mdi:storage-tank-outline', color = 'var(--error-color)', text = 'Needs filling';
+                  if (entity.state === 'F') { icon = 'mdi:storage-tank'; color = 'var(--success-color)'; text = 'Full'; }
+                  else if (entity.state !== 'E') { icon = 'mdi:alert-box'; text = 'Error'; }
+                  else if (time > 0) { text = 'Fills in ' + Math.max(1, Math.round(time)) + ' min'; if (pump) color = 'var(--warning-color)'; }
+                  return `<div style="display:flex;align-items:center;justify-content:center;gap:10px"><ha-icon icon="${icon}" style="width:28px;flex:none;margin:0;color:${color};--mdc-icon-size:28px"></ha-icon><div style="width:auto;flex:none">${text}</div></div>`;
+                ]]]
+            styles:
+              card:
+                - padding: 8px 16px 16px
+                - min-height: "[[[ return window.innerWidth > 870 ? '268px' : '0'; ]]]"    # as tall as the cards beside it
+              grid:
+                - grid-template-areas: '"gauge" "status"'
+                - grid-template-columns: 1fr
+                - grid-template-rows: auto auto
+                - align-content: center
+              custom_fields:
+                gauge:
+                  - --ha-card-border-width: "0"
+                  - --ha-card-background: none
+                  - --ha-card-box-shadow: none
+                status:
+                  - font-size: 20px
+                  - font-weight: 500
+                  - margin-top: -12px
+                  - width: 100%
+
+  - type: grid
+    cards:
+      - type: vertical-stack
+        grid_options:
+          columns: full
+        cards:
+          # The pump: a tap anywhere on the card starts or stops it, only while the relay is online
+          - type: custom:button-card
+            entity: switch.water_pump_relay_switch
+            name: Pump
+            show_state: false
+            show_label: true
+            size: 28px
+            triggers_update:
+              - binary_sensor.is_water_pump_relay_online
+              - input_number.water_pump_auto_retry_counter
+            icon: |
+              [[[
+                return entity.state === 'on' ? 'mdi:pump' : entity.state === 'off' ? 'mdi:pump-off' : 'mdi:alert-circle';
+              ]]]
+            label: |
+              [[[
+                if (states['binary_sensor.is_water_pump_relay_online']?.state !== 'on') return 'Relay offline';
+                const retry = parseInt(states['input_number.water_pump_auto_retry_counter']?.state) || 0;
+                return (entity.state === 'on' ? 'On' : 'Off') + (retry > 0 ? ' | Retry: ' + retry : '');
+              ]]]
+            custom_fields:
+              p: "[[[ return entity.state === 'on' ? 'Stop' : 'Start'; ]]]"
+            tap_action:
+              action: |
+                [[[
+                  return states['binary_sensor.is_water_pump_relay_online']?.state === 'on' ? 'call-service' : 'none';
+                ]]]
+              service: script.water_pump_on_off
+              service_data:
+                user: |
+                  [[[ return user.name ]]]
+            styles:
+              card:
+                - height: 92px
+                - padding: 0 16px
+                - opacity: "[[[ return states['binary_sensor.is_water_pump_relay_online']?.state === 'on' ? '1.0' : '0.4'; ]]]"
+              grid:
+                - grid-template-areas: '"i n p" "i l p"'
+                - grid-template-columns: 48px 1fr auto
+                - grid-template-rows: auto auto
+                - column-gap: 16px
+                - row-gap: 3px
+                - align-content: center
+              img_cell:
+                - width: 48px
+                - height: 48px
+                - border-radius: 50%
+                - align-self: center
+                - background: "[[[ return entity.state === 'on' ? 'rgba(255, 192, 9, 0.2)' : 'rgba(155, 155, 155, 0.16)'; ]]]"
+              icon:
+                - color: "[[[ return entity.state === 'on' ? '#ffc009' : entity.state === 'off' ? 'var(--secondary-text-color)' : 'red'; ]]]"
+              name:
+                - justify-self: start
+                - font-size: 19px
+                - font-weight: 500
+              label:
+                - justify-self: start
+                - font-size: 14px
+                - color: var(--secondary-text-color)
+              custom_fields:
+                p:
+                  - display: "[[[ return states['binary_sensor.is_water_pump_relay_online']?.state === 'on' ? 'grid' : 'none'; ]]]"
+                  - place-items: center
+                  - height: 44px
+                  - padding: 0 20px
+                  - border-radius: 22px
+                  - font-size: 15px
+                  - font-weight: 500
+                  - color: "#111"
+                  - background: "[[[ return entity.state === 'on' ? '#ffc009' : 'var(--primary-color)'; ]]]"
+
+          # Water coming in or not. Red only if the pump runs without water: 90 s after its start, or 15 s after the water stops
+          - type: custom:button-card
+            entity: binary_sensor.water_tank_dry_run   # on = water is coming in
+            show_state: false
+            show_label: true
+            size: 26px
+            update_timer: 5s
+            triggers_update:
+              - switch.water_pump_relay_switch
+              - sensor.water_tank_incoming_water_flow
+            variables:
+              kind: |
+                [[[
+                  const pump = states['switch.water_pump_relay_switch'];
+                  const age = s => (Date.now() - new Date(s.last_changed)) / 1000;
+                  if (entity.state === 'on') return 'flowing';
+                  if (entity.state !== 'off') return 'error';
+                  if (pump?.state !== 'on') return 'idle';
+                  const stopped = new Date(entity.last_changed) > new Date(pump.last_changed);
+                  if (stopped) return age(entity) > 15 ? 'problem' : 'waiting';
+                  return age(pump) > 90 ? 'problem' : 'waiting';
+                ]]]
+            name: |
+              [[[
+                return ({flowing: 'Water coming in', idle: 'No water coming in', waiting: 'Waiting for water', problem: 'No water coming in'})[variables.kind] || 'Error';
+              ]]]
+            icon: |
+              [[[
+                return ({flowing: 'mdi:water', idle: 'mdi:water-off', waiting: 'mdi:water-outline', problem: 'mdi:alert'})[variables.kind] || 'mdi:alert-box';
+              ]]]
+            label: |
+              [[[
+                if (variables.kind === 'flowing') return Math.round(Number(states['sensor.water_tank_incoming_water_flow']?.state) || 0) + ' L/min';
+                return ({idle: 'Normal, the pump is off', waiting: 'Usually takes about a minute', problem: 'The pump is on. Check the motor’s MCB and the pipe.'})[variables.kind] || 'No reading from the tank';
+              ]]]
+            styles:
+              card:
+                - height: 84px
+                - padding: 0 16px
+                - background: "[[[ return variables.kind === 'problem' ? 'rgba(219, 68, 55, 0.2)' : 'var(--ha-card-background, var(--card-background-color))'; ]]]"
+                - border-color: "[[[ return variables.kind === 'problem' ? 'var(--error-color)' : 'var(--ha-card-border-color, var(--divider-color))'; ]]]"
+              grid:
+                - grid-template-areas: '"i n p" "i l p"'
+                - grid-template-columns: 48px 1fr auto
+                - grid-template-rows: auto auto
+                - column-gap: 16px
+                - row-gap: 3px
+                - align-content: center
+              img_cell:
+                - width: 48px
+                - height: 48px
+                - border-radius: 50%
+                - align-self: center
+                - background: "[[[ return ({flowing: 'rgba(60, 192, 230, 0.2)', problem: 'var(--error-color)'})[variables.kind] || 'rgba(155, 155, 155, 0.16)'; ]]]"
+              icon:
+                - color: "[[[ return ({flowing: '#3cc0e6', problem: 'white', error: 'red'})[variables.kind] || 'var(--secondary-text-color)'; ]]]"
+              name:
+                - justify-self: start
+                - font-size: 16px
+                - font-weight: 500
+              label:
+                - justify-self: start
+                - text-align: left
+                - white-space: normal
+                - font-size: 14px
+                - line-height: "1.35"
+                - color: "[[[ return variables.kind === 'problem' ? 'var(--primary-text-color)' : 'var(--secondary-text-color)'; ]]]"
+
+          - type: sensor                               # on a phone the flow comes here, on a wide screen in its own row below
+            visibility:
+              - condition: screen
+                media_query: "(max-width: 870px)"
             entity: sensor.water_tank_incoming_water_flow
-            name: Water Flow (Filling)
+            name: Water flow (last 24 hours)
             icon: mdi:waves-arrow-right
             unit: L/min
             graph: line
@@ -33,64 +224,15 @@ sections:
               min: 0
               max: 120
 
-  - type: grid
-    cards:
-      - type: vertical-stack
-        title: Tank State
-        cards:
-          - type: custom:button-card
-            entity: sensor.water_tank_tank_state
-            show_state: false
-            size: 120px
-            name: |
-              [[[
-                if (entity.state === 'F') return 'Full';
-                if (entity.state !== 'E') return 'Error';
-                const time = states['sensor.time_for_tank_fill'];
-                return time && time.state > 0 ? `Fills in ${time.state} min` : 'Need Filling';
-              ]]]
-            icon: |
-              [[[
-                return entity.state === 'E' ? 'mdi:storage-tank-outline' : entity.state === 'F' ? 'mdi:storage-tank' : 'mdi:alert-box';
-              ]]]
-            styles:
-              icon:
-                - color: |
-                    [[[ return entity.state === 'F' ? 'green' : 'red'; ]]]
-          - type: custom:button-card
-            entity: binary_sensor.water_tank_dry_run   # on = water is coming in
-            show_state: false
-            size: 130px
-            name: |
-              [[[
-                return entity.state === 'on' ? 'Water Flowing' : entity.state === 'off' ? 'Water Not Flowing' : 'Error';
-              ]]]
-            icon: |
-              [[[
-                return entity.state === 'on' ? 'mdi:water' : entity.state === 'off' ? 'mdi:water-off' : 'mdi:alert-box';
-              ]]]
-            styles:
-              icon:
-                - color: |
-                    [[[
-                      return entity.state === 'on' ? '#ffc009' : entity.state === 'off' ? '' : 'red';
-                    ]]]
-
-  - type: grid
-    column_span: 2                                 # a full-width row at the bottom on a wide screen
-    cards:
-      - type: vertical-stack
-        title: Controls
-        grid_options:
-          columns: full
-        cards:
           - type: horizontal-stack
             cards:
               - type: custom:button-card
                 entity: sensor.water_tank_mode
-                name: Mode
                 show_state: false
-                size: min(100%, 90px)
+                show_label: true
+                size: 44px
+                name: "[[[ return ({100: 'Auto mode', 101: 'Manual mode', 102: 'Queue mode'})[entity.state] || 'Error'; ]]]"
+                label: "[[[ return ({100: 'Runs by itself', 101: 'Runs by hand', 102: 'Tries again later'})[entity.state] || 'No reading'; ]]]"
                 icon: |
                   [[[
                     return entity.state === '100' ? 'mdi:alpha-a-circle' :
@@ -98,13 +240,7 @@ sections:
                            entity.state === '102' ? 'mdi:alpha-q-circle' :
                            'mdi:alert-circle';
                   ]]]
-                styles:
-                  icon:
-                    - color: |
-                        [[[
-                          return entity.state === '100' ? 'green' : entity.state === '101' ? 'orange' : 'red';
-                        ]]]
-                tap_action:                        # auto <-> manual; queue goes to auto once the tank is full
+                tap_action:                            # auto <-> manual; queue goes to auto once the tank is full
                   action: |
                     [[[
                       const full = states['sensor.water_tank_tank_state'].state === 'F';
@@ -122,7 +258,7 @@ sections:
                                entity.state === '101' ? 'Switching from MANUAL to AUTO mode. Continue?' :
                                'Queue mode active. Switching to AUTO mode. Continue?';
                       ]]]
-                hold_action:                       # hold: queue to manual
+                hold_action:                           # hold: queue to manual
                   action: |
                     [[[ return entity.state === '102' ? 'call-service' : 'none'; ]]]
                   service: mqtt.publish
@@ -131,54 +267,86 @@ sections:
                     payload: "101"
                   confirmation:
                     text: Queue mode active. Force switch to MANUAL mode. Are you sure?
-
-              - type: custom:button-card
-                entity: switch.water_pump_relay_switch
-                show_state: false
-                size: min(100%, 90px)
-                name: |
-                  [[[
-                    const retry = states['input_number.water_pump_auto_retry_counter']?.state;
-                    return retry > 0 ? `Pump | Retry: ${parseInt(retry)}` : 'Pump';
-                  ]]]
-                icon: |
-                  [[[
-                    return entity.state === 'on' ? 'mdi:pump' : entity.state === 'off' ? 'mdi:pump-off' : 'mdi:alert-circle';
-                  ]]]
-                tap_action:                        # only while the relay is online
-                  action: |
-                    [[[
-                      return states['binary_sensor.is_water_pump_relay_online']?.state === 'on' ? 'call-service' : 'none';
-                    ]]]
-                  service: script.water_pump_on_off
-                  service_data:
-                    user: |
-                      [[[ return user.name ]]]
                 styles:
                   card:
-                    - opacity: |
-                        [[[
-                          return states['binary_sensor.is_water_pump_relay_online']?.state === 'on' ? '1.0' : '0.4';
-                        ]]]
+                    - height: 76px
+                    - padding: 0 12px 0 16px
+                  grid:
+                    - grid-template-areas: '"i n" "i l"'
+                    - grid-template-columns: 44px 1fr
+                    - grid-template-rows: auto auto
+                    - column-gap: 12px
+                    - row-gap: 3px
+                    - align-content: center
+                  img_cell:
+                    - width: 44px
+                    - height: 44px
+                    - align-self: center
                   icon:
-                    - color: |
-                        [[[
-                          return entity.state === 'on' ? '#ffc009' : entity.state === 'off' ? '' : 'red';
-                        ]]]
+                    - color: "[[[ return entity.state === '100' ? 'var(--success-color)' : entity.state === '101' ? 'orange' : 'red'; ]]]"
+                  name:
+                    - justify-self: start
+                    - font-size: 16px
+                    - font-weight: 500
+                  label:
+                    - justify-self: start
+                    - text-align: left
+                    - white-space: normal
+                    - font-size: 14px
+                    - color: var(--secondary-text-color)
 
-              - type: button
+              - type: custom:button-card               # restarts the board
                 entity: text.water_tank_command_control
                 name: Reset
                 icon: mdi:restart
-                icon_height: 44px
                 show_state: false
+                size: 22px
                 tap_action:
-                  action: perform-action
-                  perform_action: mqtt.publish
-                  data:
+                  action: call-service
+                  service: mqtt.publish
+                  service_data:
                     topic: waterTank/command/set
                     payload: RESET
                   confirmation:
                     text: Are you sure?
                 hold_action:
                   action: none
+                styles:
+                  card:
+                    - height: 76px
+                  grid:
+                    - grid-template-areas: '"i n"'
+                    - grid-template-columns: 22px auto
+                    - grid-template-rows: auto
+                    - justify-content: center
+                    - align-content: center
+                    - column-gap: 10px
+                  img_cell:
+                    - width: 22px
+                    - height: 22px
+                  icon:
+                    - color: var(--secondary-text-color)
+                  name:
+                    - font-size: 14px
+                    - color: var(--secondary-text-color)
+
+  - type: grid
+    column_span: 2                                     # the flow in a full-width row, on a wide screen
+    visibility:
+      - condition: screen
+        media_query: "(min-width: 871px)"
+    cards:
+      - type: sensor
+        grid_options:
+          columns: full
+          rows: 3
+        entity: sensor.water_tank_incoming_water_flow
+        name: Water flow (last 24 hours)
+        icon: mdi:waves-arrow-right
+        unit: L/min
+        graph: line
+        detail: 1
+        hours_to_show: 24
+        limits:
+          min: 0
+          max: 120
